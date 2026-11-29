@@ -7,5 +7,5 @@ html = Jinja2Templates(directory="app/templates")
 
 
 @router.get("/")
-def function(request: Request):
+def main_page(request: Request):
     return html.TemplateResponse(request=request, name="index.html")
