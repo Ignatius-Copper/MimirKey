@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MimirKey — Шифрование и дешифрование</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/home_page.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>Криптографический сервис</h1>
+    <p class="subtitle">Выберите алгоритм, укажите ключи и обработайте текст</p>
+
+    <!-- 1. Выбор алгоритма -->
+    <div class="form-group">
+        <label for="algorithm">Алгоритм шифрования</label>
+        <select id="algorithm">
+            <option value="des">DES (Симметричный)</option>
+            <option value="tea">TEA (Симметричный)</option>
+            <option value="gost">ГОСТ 28147-89 (Симметричный)</option>
+            <option value="rsa">RSA (Асимметричный)</option>
+            <option value="elgamal">ElGamal (Асимметричный)</option>
+        </select>
+    </div>
+
+    <!-- 2. Блоки для ключей -->
+    <!-- Симметричные ключи -->
+    <div id="symmetric-keys" class="keys-section">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="sym-key">Секретный ключ (key)</label>
+            <input type="text" id="sym-key" placeholder="Введите ключ...">
+            <div class="hint">Используется для шифрования и расшифрования</div>
+        </div>
+    </div>
+
+    <!-- Асимметричные ключи -->
+    <div id="asymmetric-keys" class="key-section hidden">
+        <div class="form-group">
+            <label for="public-key">Открытый ключ (public_key)</label>
+            <textarea id="public-key" style="min-height: 70px;" placeholder="Введите публичный ключ (для шифрования)..."></textarea>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="private-key">Закрытый ключ (private_key)</label>
+            <textarea id="private-key" style="min-height: 70px;" placeholder="Введите приватный ключ (для расшифрования)..."></textarea>
+        </div>
+    </div>
+
+    <!-- 3. Поле ввода текста -->
+    <div class="form-group">
+        <label for="input-text">Исходный текст или шифротекст</label>
+        <textarea id="input-text" placeholder="Введите сообщение..."></textarea>
+    </div>
+
+    <!-- 4. Выбор действия -->
+    <div class="button-group">
+        <button type="button" class="btn-encrypt" onclick="processCrypto(true)">🔒 Зашифровать</button>
+        <button type="button" class="btn-decrypt" onclick="processCrypto(false)">🔓 Расшифровать</button>
+    </div>
+
+    <!-- 5. Блок вывода результата -->
+    <div class="form-group" style="margin-bottom: 0;">
+        <label for="result-output">Результат</label>
+        <textarea id="result-output" class="result-box" readonly placeholder="Здесь появится результат работы или сообщение об ошибке..."></textarea>
+    </div>
+</div>
+</body>
+</html>
