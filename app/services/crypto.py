@@ -1,5 +1,12 @@
 from app.schemas import AlgorithmType, GetMessage
-from app.services.symmetric import Des_decode, Des_encode, tea_decode, tea_encode
+from app.services.symmetric import (
+    Des_decode,
+    Des_encode,
+    Gost_decode,
+    Gost_encode,
+    tea_decode,
+    tea_encode,
+)
 
 
 def process_crypto(message: GetMessage) -> str:
@@ -16,5 +23,12 @@ def process_crypto(message: GetMessage) -> str:
             if message.encryption == True:
                 return tea_encode(message.text, message.key)
             return tea_decode(message.text, message.key)
+        case AlgorithmType.GOST:
+            if not message.key:
+                raise ValueError("Not fing a key")
+            if message.encryption == True:
+                return Gost_encode(message.text, message.key)
+            return Gost_decode(message.text, message.key)
+
         case _:
             raise ValueError("Not add this algorithm yet")

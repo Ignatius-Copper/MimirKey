@@ -408,3 +408,127 @@ def tea_decode(text, keyword):
         text_ready = bytes([l1, l2, l3, l4, r1, r2, r3, r4])
         decrypted_data += text_ready
     return decrypted_data.decode("utf-8", errors="ignore").rstrip("\x00")
+
+
+# GOST "magma"
+
+
+S_1 = [12, 4, 6, 2, 10, 5, 11, 9, 14, 8, 13, 7, 0, 3, 15, 1]
+S_2 = [6, 8, 2, 3, 9, 10, 5, 12, 1, 14, 4, 7, 11, 13, 0, 15]
+S_3 = [11, 3, 5, 8, 2, 15, 10, 13, 14, 1, 7, 4, 12, 9, 6, 0]
+S_4 = [12, 8, 2, 1, 13, 4, 15, 6, 7, 0, 10, 5, 3, 14, 9, 11]
+S_5 = [7, 15, 5, 10, 8, 1, 6, 13, 0, 4, 11, 8, 9, 3, 14, 12]
+S_6 = [5, 13, 15, 6, 9, 2, 12, 10, 11, 7, 8, 1, 4, 3, 14, 0]
+S_7 = [8, 14, 2, 5, 6, 9, 1, 12, 15, 4, 11, 0, 13, 10, 3, 7]
+S_8 = [1, 7, 14, 13, 0, 5, 8, 3, 4, 15, 10, 6, 9, 12, 11, 2]
+
+
+def f_gost(right, round_key):
+    S_BOXES = [S_1, S_2, S_3, S_4, S_5, S_6, S_7, S_8]
+    new_right = int(right)
+    new_round_key = int.from_bytes(round_key, "little")
+    sum_number = (new_right + new_round_key) & 0xFFFFFFFF
+    s_box_result = 0
+    for i in range(8):
+        bits_extracted = (sum_number >> (i * 4)) & 0xF
+        new_value = S_BOXES[i][bits_extracted]
+        s_box_result |= new_value << (i * 4)
+    bits_s_boxes = (s_box_result << 11) & 0xFFFFFFFF
+    bits_return_s_boxes = (s_box_result >> (32 - 11)) & 0xFFFFFFFF
+    bits_s_boxes |= bits_return_s_boxes
+    return bits_s_boxes
+
+
+def Gost_encode(text, keyword):
+    SizeOfChar = 8
+    qualityOfRounds = 32
+    SizeofKey = 4
+    if not keyword:
+        raise ValueError("The key cannot be empty")
+    keyword_bit = keyword.encode("utf-8")
+    if len(keyword_bit) > 32:
+        raise ValueError("The key must be no more than 32 bytes long")
+    keyword_bit8 = keyword_bit.ljust(32, b"\x00")
+    text_bit = text.encode("utf-8")
+    text_blocks = (len(text_bit) + SizeOfChar - 1) // SizeOfChar
+    blocks = text_blocks * SizeOfChar
+    text_bit8 = text_bit.ljust(blocks, b"\x00")
+    blocks_text = [
+        text_bit8[i : i + SizeOfChar] for i in range(0, len(text_bit8), SizeOfChar)
+    ]
+    blocks_key = [
+        keyword_bit8[i : i + SizeofKey] for i in range(0, len(keyword_bit8), SizeofKey)
+    ]
+    for index, j in enumerate(blocks_text):
+        current_block = j
+        left = int.from_bytes(current_block[: len(j) // 2], byteorder="little")
+        right = int.from_bytes(current_block[len(j) // 2 :], byteorder="little")
+        for i in range(qualityOfRounds):
+            if i < 24:
+                index_key = i % 8
+            else:
+                index_key = 31 - i
+            current_key = blocks_key[index_key]
+            new_left = right
+            f_bits = f_gost(right, current_key)
+            new_right = left ^ f_bits
+            if i == 31:
+                left = new_right
+            else:
+                left = new_left
+                right = new_right
+        bytes_left = left.to_bytes(4, byteorder="little")
+        bytes_right = right.to_bytes(4, byteorder="little")
+        assembled_block = bytes_left + bytes_right
+        blocks_text[index] = assembled_block
+    a = b"".join(blocks_text)
+    base = base64.b64encode(a).decode("utf-8")
+    return base
+
+
+def Gost_decode(text, keyword):
+    SizeOfChar = 8
+    qualityOfRounds = 32
+    SizeofKey = 4
+    blocks_text = []
+    if not keyword:
+        raise ValueError("The key cannot be empty")
+    keyword_bit = keyword.encode("utf-8")
+    if len(keyword_bit) > 32:
+        raise ValueError("The key must be no more than 32 bytes long")
+    try:
+        bites = base64.b64decode(text)
+    except Exception:
+        raise ValueError("Invalid ciphertext format (Base64 expected)")
+    if len(bites) == 0 or len(bites) % SizeOfChar != 0:
+        raise ValueError("Invalid ciphertext length")
+    keyword_bit8 = keyword_bit.ljust(32, b"\x00")
+    blocks_text = [bites[i : i + SizeOfChar] for i in range(0, len(bites), SizeOfChar)]
+    blocks_key = [
+        keyword_bit8[i : i + SizeofKey] for i in range(0, len(keyword_bit8), SizeofKey)
+    ]
+    for index, j in enumerate(blocks_text):
+        current_block = j
+        left = int.from_bytes(current_block[: len(j) // 2], byteorder="little")
+        right = int.from_bytes(current_block[len(j) // 2 :], byteorder="little")
+        for i in range(qualityOfRounds):
+            if i < 8:
+                index_key = i
+            else:
+                index_key = (31 - i) % 8
+            current_key = blocks_key[index_key]
+            new_left = right
+            f_bits = f_gost(right, current_key)
+            new_right = left ^ f_bits
+            if i == 31:
+                left = new_right
+            else:
+                left = new_left
+                right = new_right
+        bytes_left = left.to_bytes(4, byteorder="little")
+        bytes_right = right.to_bytes(4, byteorder="little")
+        assembled_block = bytes_left + bytes_right
+        blocks_text[index] = assembled_block
+    all_bites = b"".join(blocks_text)
+    clean_bites = all_bites.rstrip(b"\x00")
+    return clean_bites.decode("utf-8", errors="ignore")
