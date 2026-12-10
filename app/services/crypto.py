@@ -1,4 +1,5 @@
 from app.schemas import AlgorithmType, GetMessage
+from app.services.asymmetric import RSA_decode, RSA_encode
 from app.services.symmetric import (
     Des_decode,
     Des_encode,
@@ -29,6 +30,12 @@ def process_crypto(message: GetMessage) -> str:
             if message.encryption == True:
                 return Gost_encode(message.text, message.key)
             return Gost_decode(message.text, message.key)
+        case AlgorithmType.RSA:
+            if not message:
+                raise ValueError("not find a key")
+            if message.encryption == True:
+                return RSA_encode(message.text, message.public_key)
+            return RSA_decode(message.text, message.public_key, message.private_key)
 
         case _:
             raise ValueError("Not add this algorithm yet")
