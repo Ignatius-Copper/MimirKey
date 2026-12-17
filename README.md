@@ -18,7 +18,7 @@ FastApi_project/
 │   │   └── web.py         # A separate router for HTML pages
 │   ├── services/
 │   │   ├── asymmetric.py  # this our assymetric encryption function
-|   |   ├── crypto.py      # An intermediary layer is needed to ensure correct data passing to the function
+|   |   ├── crypto.py      # An intermediary layer is needed to ensure correct data passing
 |   |   └── symmetric.py   # this our symmetric encryption function
 |   ├── repository/        # if in the future we decide to add a database
 |   ├── static/
