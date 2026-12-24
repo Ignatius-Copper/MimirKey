@@ -1,5 +1,11 @@
 from app.schemas import AlgorithmType, GetMessage
-from app.services.asymmetric import RSA_decode, RSA_encode
+from app.services.asymmetric import (
+    RSA_decode,
+    RSA_encode,
+    elgamal_decode,
+    elgamal_encode,
+    generator_key,
+)
 from app.services.symmetric import (
     Des_decode,
     Des_encode,
@@ -36,6 +42,12 @@ def process_crypto(message: GetMessage) -> str:
             if message.encryption == True:
                 return RSA_encode(message.text, message.public_key)
             return RSA_decode(message.text, message.public_key, message.private_key)
-
+        case AlgorithmType.ELGAMAL:
+            y, g, p, x = generator_key()
+            if not message:
+                raise ValueError("not find a key")
+            if message.encryption == True:
+                return elgamal_encode(message.text, y, g, p)
+            return elgamal_decode(message.text, x, p)
         case _:
             raise ValueError("Not add this algorithm yet")
