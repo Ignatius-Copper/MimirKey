@@ -3,6 +3,10 @@
 # About a Project
 * This project was created to demonstrate how a client-server architecture functions. 
 * It includes custom implementations—built without any external libraries—of symmetric encryption algorithms (DES, TEA, and GOST Magma) as well as asymmetric encryption algorithms (RSA and ElGamal).
+# How run
+```text
+uvicorn main:app --reload
+```
 # How does this work
 1. First, the client interacts with a form and can select an encryption option.
 2. The client enters the key they wish to use to encrypt the information. For RSA and ElGamal, both a public key and a private key are required; however, only the public key is needed for encryption, while only the private key is needed for decryption.
