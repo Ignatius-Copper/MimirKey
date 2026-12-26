@@ -1,67 +1,75 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MimirKey</title>
     <link rel="stylesheet" href="{{ url_for('static', path='/home_page.css') }}">
 </head>
+
 <body>
 
-<div class="container">
-    <h1>Криптографический сервис</h1>
-    <p class="subtitle">Выберите алгоритм, укажите ключи и обработайте текст</p>
-
-    
-    <div class="form-group">
-        <label for="algorithm">Алгоритм шифрования</label>
-        <select id="algorithm">
-            <option value="des">DES (Симметричный)</option>
-            <option value="tea">TEA (Симметричный)</option>
-            <option value="gost">ГОСТ 28147-89 (Симметричный)</option>
-            <option value="rsa">RSA (Асимметричный)</option>
-            <option value="elgamal">ElGamal (Асимметричный)</option>
-        </select>
-    </div>
-
-    
-    <div id="symmetric-keys" class="key-section">
-        <div class="form-group" style="margin-bottom: 0;">
-            <label for="sym-key">Секретный ключ (key)</label>
-            <input type="text" id="sym-key" placeholder="Введите ключ...">
-            <div class="hint">Используется для шифрования и расшифрования</div>
+    <div class="container">
+        <div class="header-top">
+            <button type="button" id="lang-toggle" class="lang-btn">EN</button>
         </div>
-    </div>
 
-   
-    <div id="asymmetric-keys" class="key-section hidden">
+        <h1 data-i18n="title">Криптографический сервис</h1>
+        <p class="subtitle" data-i18n="subtitle">Выберите алгоритм, укажите ключи и обработайте текст</p>
+
         <div class="form-group">
-            <label for="public-key">Открытый ключ (public_key)</label>
-            <textarea id="public-key" style="min-height: 70px;" placeholder="Введите публичный ключ (для шифрования)..."></textarea>
+            <label for="algorithm" data-i18n="algoLabel">Алгоритм шифрования</label>
+            <select id="algorithm">
+                <option value="des" data-i18n="algoDes">DES (Симметричный)</option>
+                <option value="tea" data-i18n="algoTea">TEA (Симметричный)</option>
+                <option value="gost" data-i18n="algoGost">ГОСТ 28147-89 (Симметричный)</option>
+                <option value="rsa" data-i18n="algoRsa">RSA (Асимметричный)</option>
+                <option value="elgamal" data-i18n="algoElgamal">ElGamal (Асимметричный)</option>
+            </select>
         </div>
+
+        <div id="symmetric-keys" class="key-section">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="sym-key" data-i18n="symKeyLabel">Секретный ключ (key)</label>
+                <input type="text" id="sym-key" data-i18n-placeholder="symKeyPlaceholder" placeholder="Введите ключ...">
+                <div class="hint" data-i18n="symKeyHint">Используется для шифрования и расшифрования</div>
+            </div>
+        </div>
+
+        <div id="asymmetric-keys" class="key-section hidden">
+            <div class="form-group">
+                <label for="public-key" data-i18n="pubKeyLabel">Открытый ключ (public_key)</label>
+                <textarea id="public-key" style="min-height: 70px;" data-i18n-placeholder="pubKeyPlaceholder"
+                    placeholder="Введите публичный ключ (для шифрования)..."></textarea>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="private-key" data-i18n="privKeyLabel">Закрытый ключ (private_key)</label>
+                <textarea id="private-key" style="min-height: 70px;" data-i18n-placeholder="privKeyPlaceholder"
+                    placeholder="Введите приватный ключ (для расшифрования)..."></textarea>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="input-text" data-i18n="inputLabel">Исходный текст или шифротекст</label>
+            <textarea id="input-text" data-i18n-placeholder="inputPlaceholder"
+                placeholder="Введите сообщение..."></textarea>
+        </div>
+
+        <div class="button-group">
+            <button type="button" class="btn-encrypt" data-i18n="btnEncrypt"
+                onclick="processCrypto(true)">Зашифровать</button>
+            <button type="button" class="btn-decrypt" data-i18n="btnDecrypt"
+                onclick="processCrypto(false)">Расшифровать</button>
+        </div>
+
         <div class="form-group" style="margin-bottom: 0;">
-            <label for="private-key">Закрытый ключ (private_key)</label>
-            <textarea id="private-key" style="min-height: 70px;" placeholder="Введите приватный ключ (для расшифрования)..."></textarea>
+            <label for="result-output" data-i18n="resultLabel">Результат</label>
+            <textarea id="result-output" class="result-box" readonly data-i18n-placeholder="resultPlaceholder"
+                placeholder="Здесь появится результат работы или сообщение об ошибке..."></textarea>
         </div>
     </div>
-
-    <div class="form-group">
-        <label for="input-text">Исходный текст или шифротекст</label>
-        <textarea id="input-text" placeholder="Введите сообщение..."></textarea>
-    </div>
-
- 
-    <div class="button-group">
-        <button type="button" class="btn-encrypt" onclick="processCrypto(true)">Зашифровать</button>
-        <button type="button" class="btn-decrypt" onclick="processCrypto(false)">Расшифровать</button>
-    </div>
-
-    
-    <div class="form-group" style="margin-bottom: 0;">
-        <label for="result-output">Результат</label>
-        <textarea id="result-output" class="result-box" readonly placeholder="Здесь появится результат работы или сообщение об ошибке..."></textarea>
-    </div>
-</div>
-<script src="{{ url_for('static', path='home_page.js') }}"></script>
+    <script src="{{ url_for('static', path='home_page.js') }}"></script>
 </body>
+
 </html>
