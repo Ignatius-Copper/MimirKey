@@ -38,15 +38,20 @@
         </div>
 
         <div id="asymmetric-keys" class="key-section hidden">
+            <div class="checkbox-group">
+                <input type="checkbox" id="manual-keys-toggle">
+                <label for="manual-keys-toggle" data-i18n="manualKeysLabel">Ввести ключи вручную</label>
+            </div>
+
             <div class="form-group">
                 <label for="public-key" data-i18n="pubKeyLabel">Открытый ключ (public_key)</label>
                 <textarea id="public-key" style="min-height: 70px;" data-i18n-placeholder="pubKeyPlaceholder"
-                    placeholder="Введите публичный ключ (для шифрования)..."></textarea>
+                    placeholder="Введите публичный ключ (для шифрования)..." disabled></textarea>
             </div>
             <div class="form-group" style="margin-bottom: 0;">
                 <label for="private-key" data-i18n="privKeyLabel">Закрытый ключ (private_key)</label>
                 <textarea id="private-key" style="min-height: 70px;" data-i18n-placeholder="privKeyPlaceholder"
-                    placeholder="Введите приватный ключ (для расшифрования)..."></textarea>
+                    placeholder="Введите приватный ключ (для расшифрования)..." disabled></textarea>
             </div>
         </div>
 

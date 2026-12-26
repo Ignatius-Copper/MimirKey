@@ -177,3 +177,28 @@
  .lang-btn:hover {
      background-color: #e5e7eb;
  }
+
+ .checkbox-group {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     margin-bottom: 14px;
+ }
+
+ .checkbox-group input[type="checkbox"] {
+     width: auto;
+     cursor: pointer;
+     accent-color: var(--primary);
+ }
+
+ .checkbox-group label {
+     margin-bottom: 0;
+     cursor: pointer;
+     user-select: none;
+ }
+
+ textarea:disabled {
+     background-color: #e5e7eb;
+     color: var(--text-muted);
+     cursor: not-allowed;
+ }

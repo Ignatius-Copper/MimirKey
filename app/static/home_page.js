@@ -3,6 +3,7 @@ const ASYMMETRIC_ALGOS = ['rsa', 'elgamal'];
 const TRANSLATIONS = {
     ru: {
         title: 'Криптографический сервис',
+        manualKeysLabel: 'Ввести ключи вручную',
         subtitle: 'Выберите алгоритм, укажите ключи и обработайте текст',
         algoLabel: 'Алгоритм шифрования',
         algoDes: 'DES (Симметричный)',
@@ -36,6 +37,7 @@ const TRANSLATIONS = {
         title: 'Cryptographic Service',
         subtitle: 'Select an algorithm, enter keys, and process text',
         algoLabel: 'Encryption Algorithm',
+        manualKeysLabel: 'Enter keys manually',
         algoDes: 'DES (Symmetric)',
         algoTea: 'TEA (Symmetric)',
         algoGost: 'GOST 28147-89 (Symmetric)',
@@ -102,11 +104,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const asymKeysBlock = document.getElementById('asymmetric-keys');
     const langToggleBtn = document.getElementById('lang-toggle');
 
+
+    const manualKeysToggle = document.getElementById('manual-keys-toggle');
+    const publicKeyInput = document.getElementById('public-key');
+    const privateKeyInput = document.getElementById('private-key');
+
     function toggleKeyFields() {
         const isAsymmetric = isAsymmetricAlgo(algorithmSelect.value);
         symKeysBlock.classList.toggle('hidden', isAsymmetric);
         asymKeysBlock.classList.toggle('hidden', !isAsymmetric);
     }
+
+
+    manualKeysToggle.addEventListener('change', () => {
+        const isManual = manualKeysToggle.checked;
+        publicKeyInput.disabled = !isManual;
+        privateKeyInput.disabled = !isManual;
+    });
 
     algorithmSelect.addEventListener('change', toggleKeyFields);
     toggleKeyFields();
@@ -146,29 +160,24 @@ async function processCrypto(isEncrypt) {
     };
 
     if (isAsymmetricAlgo(algorithm)) {
+        const isManual = document.getElementById('manual-keys-toggle').checked;
         const publicKey = document.getElementById('public-key').value.trim();
         const privateKey = document.getElementById('private-key').value.trim();
 
-        if (isEncrypt && !publicKey) {
-            showResult(t('errNoPubKey'), true);
-            return;
+        if (isManual) {
+            if (isEncrypt && !publicKey) {
+                showResult(t('errNoPubKey'), true);
+                return;
+            }
+            if (!isEncrypt && !privateKey) {
+                showResult(t('errNoPrivKey'), true);
+                return;
+            }
+            payload.public_key = publicKey;
+            payload.private_key = privateKey;
         }
-        if (!isEncrypt && !privateKey) {
-            showResult(t('errNoPrivKey'), true);
-            return;
-        }
-
-        payload.public_key = publicKey;
-        payload.private_key = privateKey;
-    } else {
-        const symKey = document.getElementById('sym-key').value.trim();
-
-        if (!symKey) {
-            showResult(t('errNoSymKey'), true);
-            return;
-        }
-        payload.key = symKey;
     }
+
 
     showResult(t('processing'), false);
     setButtonsDisabled(true);
