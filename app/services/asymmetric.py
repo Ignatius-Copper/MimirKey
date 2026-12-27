@@ -39,9 +39,8 @@ def RSA_generator_keys():
             equals = False
             n = p * q
             break
-    F = (p - 1) * (q - 1)
     e = 65537
-    return e, n, F
+    return e, n
 
 
 def RSA_encode(text, n):
