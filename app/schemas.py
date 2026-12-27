@@ -22,3 +22,12 @@ class GetMessage(BaseModel):
 
 class Answer(BaseModel):
     result: str
+
+
+class KeyPairResponce(BaseModel):
+    y: str | None = None
+    g: str | None = None
+    p: str | None = None
+    x: str | None = None
+    n: str | None = None
+    d: str | None = None
