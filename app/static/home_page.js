@@ -176,6 +176,17 @@ async function processCrypto(isEncrypt) {
             payload.public_key = publicKey;
             payload.private_key = privateKey;
         }
+
+
+    }
+    else {
+        const symKey = document.getElementById('sym-key').value.trim();
+
+        if (!symKey) {
+            showResult(t('errNoSymKey'), true);
+            return;
+        }
+        payload.key = symKey;
     }
 
 

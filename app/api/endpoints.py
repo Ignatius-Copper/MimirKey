@@ -1,12 +1,12 @@
 from fastapi import APIRouter, HTTPException
 
 from app.schemas import AlgorithmType, Answer, GetMessage, KeyPairResponce
-from app.services.crypto import process_crypto
-from FastApi_project.app.services.asymmetric import (
+from app.services.asymmetric import (
     RSA_generator_keys,
     generator_d,
     generator_key,
 )
+from app.services.crypto import process_crypto
 
 router = APIRouter(prefix="/api")
 
@@ -30,3 +30,5 @@ def get_keys(algorithm: AlgorithmType):
         case AlgorithmType.ELGAMAL:
             y, g, p, x = generator_key()
             return KeyPairResponce(y=str(y), g=str(g), p=str(p), x=str(x))
+        case _:
+            HTTPException(400, "Не те переменные внесены")
