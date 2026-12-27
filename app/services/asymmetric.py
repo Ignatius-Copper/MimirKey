@@ -1,4 +1,47 @@
 # RSA
+import random
+
+
+def generator_d(e, N):
+    modulus = N
+    x0, x1 = 0, 1
+    if N == 1:
+        return 0
+    while e > 1:
+        q = e // N
+        e, N = N, e % N
+        x0, x1 = x1 - q * x0, x0
+    if x1 < 0:
+        x1 += modulus
+    return x1
+
+
+def check_on_common_numbers(q):
+    check_number = False
+    num = 2
+    if q <= 1:
+        return False
+    while check_number != True:
+        if q % num == 0:
+            return False
+        elif num * num > q:
+            return True
+        else:
+            num += 1
+
+
+def RSA_generator_keys():
+    equals = True
+    while equals == True:
+        p = random.randint(100000, 1000000)
+        q = random.randint(100000, 1000000)
+        if p != q and check_on_common_numbers(p) and check_on_common_numbers(q):
+            equals = False
+            n = p * q
+            break
+    F = (p - 1) * (q - 1)
+    e = 65537
+    return e, n, F
 
 
 def RSA_encode(text, n):
@@ -26,25 +69,6 @@ def RSA_decode(text, n, d):
 
 
 # ElGamal
-
-import random
-
-
-def check_on_common_numbers(p):
-    num = 2
-    if p <= 1:
-        return False
-    elif p == 2:
-        return True
-    while True:
-        if p % num == 0:
-            return False
-        elif num * num > p:
-            return True
-        else:
-            num += 1
-
-
 def is_primary_root(p, factors):
     while True:
         is_good = True
