@@ -25,9 +25,5 @@ class Answer(BaseModel):
 
 
 class KeyPairResponce(BaseModel):
-    y: str | None = None
-    g: str | None = None
-    p: str | None = None
-    x: str | None = None
-    n: str | None = None
-    d: str | None = None
+    public_key: str | None = None
+    private_key: str | None = None

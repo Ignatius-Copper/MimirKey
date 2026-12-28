@@ -26,9 +26,9 @@ def get_keys(algorithm: AlgorithmType):
         case AlgorithmType.RSA:
             e, N = RSA_generator_keys()
             d = generator_d(e, N)
-            return KeyPairResponce(n=str(N), d=str(d))
+            return KeyPairResponce(public_key=str(N), private_key=str(d))
         case AlgorithmType.ELGAMAL:
             y, g, p, x = generator_key()
-            return KeyPairResponce(y=str(y), g=str(g), p=str(p), x=str(x))
+            return KeyPairResponce(public_key=f"{y},{g},{p}", private_key=f"{x},{p}")
         case _:
-            HTTPException(400, "Не те переменные внесены")
+            raise HTTPException(400, "Incorrect keys")

@@ -37,17 +37,33 @@ def process_crypto(message: GetMessage) -> str:
                 return Gost_encode(message.text, message.key)
             return Gost_decode(message.text, message.key)
         case AlgorithmType.RSA:
-            if not message:
-                raise ValueError("not find a key")
+            if not message.text:
+                raise ValueError("Input text")
             if message.encryption == True:
+                if not message.public_key:
+                    raise ValueError("System dont find a public key")
                 return RSA_encode(message.text, message.public_key)
+            if not message.private_key:
+                raise ValueError("System dont find a private key")
             return RSA_decode(message.text, message.public_key, message.private_key)
         case AlgorithmType.ELGAMAL:
-            y, g, p, x = generator_key()
-            if not message:
-                raise ValueError("not find a key")
+            if not message.text:
+                raise ValueError("Input text")
             if message.encryption == True:
-                return elgamal_encode(message.text, y, g, p)
-            return elgamal_decode(message.text, x, p)
+                if not message.public_key:
+                    raise ValueError("System dont find a public key")
+                public_key = message.public_key.split(",")
+                return elgamal_encode(
+                    message.text,
+                    int(public_key[0]),
+                    int(public_key[1]),
+                    int(public_key[2]),
+                )
+            if not message.private_key:
+                raise ValueError("System dont find a private key")
+            private_key = message.private_key.split(",")
+            return elgamal_decode(
+                message.text, int(private_key[0]), int(private_key[1])
+            )
         case _:
             raise ValueError("Not add this algorithm yet")
