@@ -36,11 +36,19 @@
                 <div class="hint" data-i18n="symKeyHint">Используется для шифрования и расшифрования</div>
             </div>
         </div>
-
         <div id="asymmetric-keys" class="key-section hidden">
-            <div class="checkbox-group">
-                <input type="checkbox" id="manual-keys-toggle">
-                <label for="manual-keys-toggle" data-i18n="manualKeysLabel">Ввести ключи вручную</label>
+            <div class="checkbox-group" style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <label for="manual-keys-toggle" data-i18n="manualKeysLabel"
+                        style="margin-bottom: 0; cursor: pointer;">
+                        Ввести ключи вручную
+                    </label>
+                    <input type="checkbox" id="manual-keys-toggle" style="margin: 0; width: auto; cursor: pointer;">
+                </div>
+                <button type="button" id="generate-keys-btn" data-i18n="btnGenerateKeys"
+                    style="background-color: #2563eb; color: #ffffff; border: none; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer;">
+                    Сгенерировать ключи
+                </button>
             </div>
 
             <div class="form-group">
@@ -54,6 +62,8 @@
                     placeholder="Введите приватный ключ (для расшифрования)..." disabled></textarea>
             </div>
         </div>
+
+
 
         <div class="form-group">
             <label for="input-text" data-i18n="inputLabel">Исходный текст или шифротекст</label>

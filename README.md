@@ -7,6 +7,9 @@
 ```text
 uvicorn main:app --reload
 ```
+* If you use ElGamal, keep in mind that, as currently implemented, they can only encrypt short phrases. To increase the amount of data that can be encrypted, you would need to increase the bit length of the generated numbers to 256 bits; however, this would make the primality testing process so slow that it would become unusable. You would need to replace the existing `check_on_common_numbers` function with a more efficient primality test—specifically, the Miller-Rabin primality test or the more complex but precise Elliptic Curve Primality Proving (ECPP) algorithm.
+* **But overall, everything else is working correctly and as intended (I hope so).**
+* `is_primary_root` This is an implementation of the Miller–Rabin test.
 # How does this work
 1. First, the client interacts with a form and can select an encryption option.
 2. The client enters the key they wish to use to encrypt the information. For RSA and ElGamal, both a public key and a private key are required; however, only the public key is needed for encryption, while only the private key is needed for decryption.

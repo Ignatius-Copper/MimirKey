@@ -4,6 +4,8 @@ const TRANSLATIONS = {
     ru: {
         title: 'Криптографический сервис',
         manualKeysLabel: 'Ввести ключи вручную',
+        btnGenerateKeys: 'Сгенерировать ключи',
+        generatingKeys: 'Генерация...',
         subtitle: 'Выберите алгоритм, укажите ключи и обработайте текст',
         algoLabel: 'Алгоритм шифрования',
         algoDes: 'DES (Симметричный)',
@@ -34,6 +36,8 @@ const TRANSLATIONS = {
         errPrefix: 'Ошибка: '
     },
     en: {
+        btnGenerateKeys: 'Generate Keys',
+        generatingKeys: 'Generating...',
         title: 'Cryptographic Service',
         subtitle: 'Select an algorithm, enter keys, and process text',
         algoLabel: 'Encryption Algorithm',
@@ -99,6 +103,7 @@ function isAsymmetricAlgo(algo) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+
     const algorithmSelect = document.getElementById('algorithm');
     const symKeysBlock = document.getElementById('symmetric-keys');
     const asymKeysBlock = document.getElementById('asymmetric-keys');
@@ -108,7 +113,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const manualKeysToggle = document.getElementById('manual-keys-toggle');
     const publicKeyInput = document.getElementById('public-key');
     const privateKeyInput = document.getElementById('private-key');
+    const generateKeysBtn = document.getElementById('generate-keys-btn');
 
+    generateKeysBtn.addEventListener('click', async () => {
+        const algorithm = algorithmSelect.value;
+        const originalText = generateKeysBtn.textContent;
+
+        generateKeysBtn.disabled = true;
+        generateKeysBtn.textContent = t('generatingKeys');
+
+        try {
+
+            const response = await fetch(`/api/generate-keys?algorithm=${algorithm}`);
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.detail || t('errServer'));
+            }
+
+
+            manualKeysToggle.checked = true;
+            publicKeyInput.disabled = false;
+            privateKeyInput.disabled = false;
+
+            publicKeyInput.value = data.public_key;
+            privateKeyInput.value = data.private_key;
+
+        } catch (error) {
+            showResult(`${t('errPrefix')}${error.message}`, true);
+        } finally {
+            generateKeysBtn.disabled = false;
+            generateKeysBtn.textContent = t('btnGenerateKeys');
+        }
+    });
     function toggleKeyFields() {
         const isAsymmetric = isAsymmetricAlgo(algorithmSelect.value);
         symKeysBlock.classList.toggle('hidden', isAsymmetric);
