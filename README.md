@@ -10,7 +10,6 @@ uvicorn main:app --reload
 * Note on RSA Implementation:
 Currently, RSA encrypts the entire message as a single integer block (m < n), which limits encryption to short phrases. Supporting longer messages and higher security requires increasing the prime bit length to 256 bits and above, which would make the current naive primality check (check_on_common_numbers) too slow. To scale this up, it should be replaced with a probabilistic algorithm like the Miller–Rabin primality test or ECPP (Elliptic Curve Primality Proving).
 (Note: is_primary_root in the codebase is used for finding a primitive root modulo p in ElGamal, whereas primality testing for RSA would require Miller–Rabin).
-
 * **Overall, all core encryption, decryption, and key generation features work as intended.**
 * `is_primary_root` This is an implementation of the Miller–Rabin test.
 # How does this work

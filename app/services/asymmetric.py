@@ -40,7 +40,8 @@ def RSA_generator_keys():
             n = p * q
             break
     e = 65537
-    return e, n
+    phi = (p - 1) * (q - 1)
+    return e, n, phi
 
 
 def RSA_encode(text, n):

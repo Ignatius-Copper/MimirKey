@@ -24,9 +24,9 @@ def encryption(message: GetMessage):
 def get_keys(algorithm: AlgorithmType):
     match algorithm:
         case AlgorithmType.RSA:
-            e, N = RSA_generator_keys()
-            d = generator_d(e, N)
-            return KeyPairResponce(public_key=str(N), private_key=str(d))
+            e, n, phi = RSA_generator_keys()
+            d = generator_d(e, phi)
+            return KeyPairResponce(public_key=str(n), private_key=str(d))
         case AlgorithmType.ELGAMAL:
             y, g, p, x = generator_key()
             return KeyPairResponce(public_key=f"{y},{g},{p}", private_key=f"{x},{p}")

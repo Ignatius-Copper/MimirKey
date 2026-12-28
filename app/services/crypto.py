@@ -4,7 +4,6 @@ from app.services.asymmetric import (
     RSA_encode,
     elgamal_decode,
     elgamal_encode,
-    generator_key,
 )
 from app.services.symmetric import (
     Des_decode,
