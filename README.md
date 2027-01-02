@@ -1,9 +1,9 @@
 # MimirKey
 * This project was created for educational purposes; it is intended for exploring how encryption works under the hood and how it can be integrated into server-side or client-side processing.
-# About a Project
+# About the Project
 * This project was created to demonstrate how a client-server architecture functions. 
 * It includes custom implementations—built without any external libraries—of symmetric encryption algorithms (DES, TEA, and GOST Magma) as well as asymmetric encryption algorithms (RSA and ElGamal).
-# How run
+# How to run
 ```text
 uvicorn main:app --reload
 ```
@@ -30,7 +30,7 @@ FastApi_project/
 │   │   ├── endpoints.py   # Routes for the API (/api/encrypt) and the page (/)
 │   │   └── web.py         # A separate router for HTML pages
 │   ├── services/
-│   │   ├── asymmetric.py  # this our assymetric encryption function
+│   │   ├── asymmetric.py  # this our asymmetric encryption function
 |   |   ├── crypto.py      # An intermediary layer is needed to ensure correct data passing
 |   |   └── symmetric.py   # this our symmetric encryption function
 |   ├── repository/        # if in the future we decide to add a database
@@ -51,6 +51,6 @@ FastApi_project/
    * Related-key attacks
    *  Small block size.
 3. My variation of RSA cannot be used due to the small key size; furthermore, RSA is not used to encrypt data directly, but rather to encrypt the keys for other, faster encryption methods.
-4. My variation of ElGamal cannot be used because it relies on the `random` library; since the numbers it generates can be predicted, you should use the `secrets` library instead.
+4. My version of ElGamal cannot be used because the key length is too short, and such encryption methods are not applied directly to data.
 5. My version of GOST cannot be used due to the short key length; a key of 1024 bits or longer must be used.
 
