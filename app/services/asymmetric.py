@@ -1,5 +1,4 @@
 # RSA
-import random
 import secrets
 
 
@@ -86,7 +85,7 @@ def RSA_decode(text, n, d):
 def is_primary_root(p, factors):
     while True:
         is_good = True
-        g = random.randint(2, p - 1)
+        g = secrets.SystemRandom().randint(2, p - 1)
         for i in factors:
             if pow(g, (p - 1) // i, p) == 1:
                 is_good = False
@@ -95,28 +94,16 @@ def is_primary_root(p, factors):
             return g
 
 
-def simple_multipliers(p):
-    n = p - 1
-    d = 2
-    factors = set()
-    while d * d <= n:
-        if n % d == 0:
-            factors.add(d)
-            while n % d == 0:
-                n = n // d
-        d += 1
-    if n > 1:
-        factors.add(n)
-    return factors
-
-
 def generator_key():
     while True:
-        p = secrets.randbits(257)
-        if check_on_common_numbers(p):
-            break
-    x = random.randint(2, p - 2)
-    g = is_primary_root(p, simple_multipliers(p))
+        q = secrets.randbits(256) | (1 << 255) | 1
+        if is_prime(q):
+            p = 2 * q + 1
+            if is_prime(p):
+                break
+
+    x = secrets.SystemRandom().randint(2, p - 2)
+    g = is_primary_root(p, {2, q})
     y = pow(g, x, p)
     return y, g, p, x
 
@@ -125,7 +112,7 @@ def elgamal_encode(text, y, g, p):
     string_cipher = ""
     for i in text:
         if ord(i) < p:
-            k = random.randint(1, p - 1)
+            k = secrets.SystemRandom().randint(1, p - 1)
             a = pow(g, k, p)
             b = (ord(i) * pow(y, k, p)) % p
             string_cipher += str(a) + "_" + str(b) + ","
