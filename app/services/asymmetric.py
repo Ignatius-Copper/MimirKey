@@ -1,5 +1,6 @@
 # RSA
 import random
+import secrets
 
 
 def generator_d(e, N):
@@ -16,26 +17,39 @@ def generator_d(e, N):
     return x1
 
 
-def check_on_common_numbers(q):
-    check_number = False
-    num = 2
-    if q <= 1:
+def is_prime(n, k=40):
+    if n <= 1:
         return False
-    while check_number != True:
-        if q % num == 0:
-            return False
-        elif num * num > q:
-            return True
+    elif n <= 3:
+        return True
+    elif n % 2 == 0:
+        return False
+    r = 0
+    d = n - 1
+    while d % 2 == 0:
+        d //= 2
+        r += 1
+    for _ in range(k):
+        a = secrets.SystemRandom().randint(2, n - 2)
+        x = pow(a, d, n)
+        if x == 1 or x == n - 1:
+            continue
         else:
-            num += 1
+            for _ in range(r - 1):
+                x = pow(x, 2, n)
+                if x == n - 1:
+                    break
+            else:
+                return False
+    return True
 
 
 def RSA_generator_keys():
     equals = True
     while equals == True:
-        p = random.randint(100000, 1000000)
-        q = random.randint(100000, 1000000)
-        if p != q and check_on_common_numbers(p) and check_on_common_numbers(q):
+        p = secrets.randbits(256) | (1 << 255) | 1
+        q = secrets.randbits(256) | (1 << 255) | 1
+        if p != q and is_prime(p) and is_prime(q):
             equals = False
             n = p * q
             break
@@ -98,7 +112,7 @@ def simple_multipliers(p):
 
 def generator_key():
     while True:
-        p = random.randint(10000, 10000000)
+        p = secrets.randbits(257)
         if check_on_common_numbers(p):
             break
     x = random.randint(2, p - 2)
